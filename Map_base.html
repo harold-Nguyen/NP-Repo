@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản đồ Di tích Việt Nam</title>
+    <link rel="stylesheet" href="css-base.css"> 
+</head>
+<body>
+
+    <div class="map-video-bg">
+        <video autoplay muted loop playsinline id="mapVideo">
+            <source src="video_nen_map.mp4" type="video/mp4">
+        </video>
+        <div class="map-overlay"></div>
+    </div>
+
+    <audio id="mapMusic" loop>
+        <source src="nhac_nen_map.mp3" type="audio/mpeg">
+    </audio>
+
+    <h1>Khám Phá Di Tích Lịch Sử Việt Nam</h1>
+
+    <div class="map-viewport">
+        <div class="region mien-bac" onclick="updateDiTich('bac')">
+            <img src="mien-bac.png" alt="Miền Bắc" style="width: 100%;">
+        </div>
+        <div class="region mien-trung" onclick="updateDiTich('trung')">
+            <img src="mien-trung.png" alt="Miền Trung" style="width: 100%;">
+        </div>
+        <div class="region mien-nam" onclick="updateDiTich('nam')">
+            <img src="mien-nam.png" alt="Miền Nam" style="width: 100%;">
+        </div>
+    </div>
+
+    <div id="diTichLayer"></div>
+
+    <script>
+    document.addEventListener('click', function() {
+        const audio = document.getElementById('mapMusic');
+        if (audio.paused) {
+            audio.play();
+        }
+    }, { once: false }); 
+
+    const diTichData = {
+        'bac': [
+            { id: 'b1', name: 'Hoàng Thành Thăng Long', img: 'thumb_hoangthanh.jpg', top: '25%', link: 'hoangthanhthanglong.html' },
+            { id: 'b2', name: 'Di tích Cố đô Hoa Lư', img: 'thumb_hoalu.jpg', top: '42%', link: 'co-do-hoa-lu.html' },
+            { id: 'b3', name: 'Văn Miếu - Quốc Tử Giám', img: 'thumb_quoctugiam.jpg', top: '59%', link: 'van-mieu-quoc-tu-giam.html' }
+        ],
+        'trung': [
+            { id: 't1', name: 'Quần thể Di tích Cố đô Huế', img: 'thumb_hue.jpg', top: '25%', link: 'co-do-hue.html' },
+            { id: 't2', name: 'Di tích Địa đạo Vĩnh Mốc', img: 'thumb_vinhmoc.jpg', top: '42%', link: 'dia-dao-vinh-moc.html' },
+            { id: 't3', name: 'Di tích Thành Cổ Quảng Trị', img: 'thumb_thanhco.jpg', top: '59%', link: 'thanh-co-quang-tri.html' }
+        ],
+        'nam': [
+            { id: 'n1', name: 'Dinh Độc Lập', img: 'thumb_dinh.jpg', top: '35%', link: 'dinh-doc-lap.html' },
+            { id: 'n2', name: 'Địa đạo Củ Chi', img: 'thumb_cuchi.jpg', top: '55%', link: 'dia-dao-cu-chi.html' }
+        ]
+    };
+
+    let currentVung = null;
+
+    function updateDiTich(vung) {  
+        const layer = document.getElementById("diTichLayer");
+        
+        const items = document.querySelectorAll('.ios-item-isolated');
+        items.forEach(item => {
+            item.classList.remove('active');
+            setTimeout(() => item.remove(), 500);
+        });
+
+        if (currentVung === vung || vung === null) {
+            currentVung = null;
+            return;
+        }
+
+        diTichData[vung].forEach((item, index) => {
+            const a = document.createElement('a');
+            a.className = 'ios-item-isolated';
+            a.href = item.link;
+            a.style.top = item.top;
+            a.style.transitionDelay = (index * 0.1) + 's';
+            
+            a.onclick = function(e) {
+                e.stopPropagation(); 
+            };
+            
+            a.innerHTML = `
+                <div class="avatar-box"><img src="${item.img}"></div>
+                <span class="name-box">${item.name}</span>
+            `;
+            
+            layer.appendChild(a);
+            setTimeout(() => a.classList.add('active'), 50);
+        });
+
+        currentVung = vung;
+    }
+
+    window.onclick = function(e) {
+        if (!e.target.closest('.region') && !e.target.closest('.ios-item-isolated')) {
+            updateDiTich(null);
+        }
+    }
+    </script>
+</body>
+</html>
